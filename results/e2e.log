@@ -1,0 +1,21 @@
+e2e mbts n=32 t=9 a=3 ...
+mbts,32,9,3,14,e2e_pre_s,1.7,1.7,20,1.7,1.7
+mbts,32,9,3,14,e2e_online_ms,426.0,432.1,20,423.2,428.1
+mbts,32,9,3,14,e2e_total_s,2.1,2.1,20,2.1,2.1
+mbts,32,9,3,14,e2e_throughput_sig_per_s,19.8,20.0,20,19.8,19.9
+e2e sprint_opt n=32 t=9 a=3 ...
+sprint_opt,32,9,3,14,e2e_pre_s,0.8,0.8,20,0.8,0.8
+sprint_opt,32,9,3,14,e2e_online_ms,18.2,20.0,20,18.0,18.4
+sprint_opt,32,9,3,14,e2e_total_s,0.8,0.8,20,0.8,0.8
+sprint_opt,32,9,3,14,e2e_throughput_sig_per_s,51.6,52.6,20,51.2,52.1
+e2e snowblind n=32 t=9 a=3 ...
+snowblind,32,9,3,14,e2e_pre_s,0.0,0.0,20,0.0,0.0
+snowblind,32,9,3,14,e2e_online_ms,528.9,547.7,20,527.8,533.4
+snowblind,32,9,3,14,e2e_total_s,0.5,0.5,20,0.5,0.5
+snowblind,32,9,3,14,e2e_throughput_sig_per_s,60.5,60.8,20,60.0,60.6
+e2e bls n=32 t=9 a=3 ...
+bls,32,9,3,14,e2e_pre_s,0.0,0.0,20,0.0,0.0
+bls,32,9,3,14,e2e_online_ms,348.6,360.3,20,347.2,351.8
+bls,32,9,3,14,e2e_total_s,0.3,0.4,20,0.3,0.4
+bls,32,9,3,14,e2e_throughput_sig_per_s,91.8,92.6,20,91.0,92.2
+e2e mbts n=64 t=15 a=10 ...
