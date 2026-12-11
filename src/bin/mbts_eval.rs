@@ -455,9 +455,9 @@ fn e2e_sprint_opt(p: &Params, keys: &Keys) -> (f64, f64, usize) {
     (pre, t1.elapsed().as_secs_f64(), done)
 }
 
-fn run_e2e(path: &str) {
+fn run_e2e(path: &str, configs: &[(usize, usize, usize, usize)]) {
     let mut out = Out { csv: String::from("scheme,n,t,a,b,metric,median,p95,samples,ci_lo,ci_hi\n") };
-    for (n, t, a, trials) in [(32, 9, 3, 20), (64, 15, 10, 11), (128, 31, 17, 7)] {
+    for &(n, t, a, trials) in configs {
         let p = Params::new(n, t, a);
         let bs = Bases::new();
         let keys = dkg(&p);
@@ -572,7 +572,13 @@ fn main() {
     let mode = args.get(1).cloned().unwrap_or_else(|| "ops".to_owned());
     let path = args.get(2).cloned().unwrap_or_else(|| format!("{mode}.csv"));
     if mode == "e2e" {
-        run_e2e(&path);
+        run_e2e(&path, &[(32, 9, 3, 20), (64, 15, 10, 11), (128, 31, 17, 7)]);
+        return;
+    }
+    // The two large configurations only (the (32, 9, 3) run is in results/e2e.csv).
+    // Seven trials: [X(1), X(7)] covers the median with probability 1 - 2^-6 > 0.98.
+    if mode == "e2e_large" {
+        run_e2e(&path, &[(64, 15, 10, 7), (128, 31, 17, 7)]);
         return;
     }
     let scale: usize = 1;

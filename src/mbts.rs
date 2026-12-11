@@ -330,7 +330,8 @@ pub fn check_dealings(p: &Params, bs: &Bases, dealings: &[Dealing], j: usize) ->
     msm(&pts, &scs).is_zero()
 }
 
-/// Hyper-invertible matrix of the SPRINT framework: psi_{i,u} = point_i^u, exactly the matrix that
+/// Super-invertible (Vandermonde) matrix of the SPRINT framework: any b rows are linearly independent;
+/// psi_{i,u} = point_i^u, exactly the matrix that
 /// `small_vandermonde_left_multiply` uses to mix shares.
 fn psi_matrix(m: usize, b: usize) -> Vec<Vec<Fr>> {
     let zero_i = ((m - 1) / 2) as i64;

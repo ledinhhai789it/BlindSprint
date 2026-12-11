@@ -24,6 +24,8 @@ def load(name):
 
 
 OPS, E2E = load("ops.csv"), load("e2e.csv")
+if (RES / "e2e_large.csv").exists():
+    E2E.update(load("e2e_large.csv"))  # (64,15,10) and (128,31,17), mode e2e_large
 
 
 def series(name, scheme, metric, src=OPS, scale=1.0, dec=1):
@@ -71,5 +73,5 @@ for scheme in ["mbts", "sprint_opt", "snowblind", "bls"]:
         if k in E2E:
             print(f"  {scheme:<12} {p}: {E2E[k]:.1f}")
 missing = [p for p in SETS if ("mbts", *p, "e2e_throughput_sig_per_s") not in E2E]
-print("  NO e2e FOR:", missing, "- re-run: cargo run --release --bin mbts_eval -- e2e results/e2e.csv")
-    print("  CHUA CO e2e cho:", missing, "- chay lai: cargo run --release --bin mbts_eval -- e2e results/e2e.csv")
+if missing:
+    print("  NO e2e FOR:", missing, "- re-run: cargo run --release --bin mbts_eval -- e2e_large results/e2e_large.csv")

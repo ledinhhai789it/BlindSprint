@@ -93,21 +93,23 @@ Keep the paper's limits in mind when reading the results below:
 |---|---|
 | `src/mbts.rs` | B-SPRINT (`mbts::bsprint`), MBTS (S-SPRINT is the case `a = 1`), the non-blind packed baselines (`baseline`: `sprint`, `sprint_opt`), the work of one Snowblind signer (`snowblind`), tracing, unit tests |
 | `src/bls_blind.rs` | Threshold blind BLS baseline on BLS12-381 (one test) |
-| `src/bin/mbts_eval.rs` | Benchmark program with two modes: `ops` and `e2e` |
+| `src/bin/mbts_eval.rs` | Benchmark program with three modes: `ops`, `e2e` (all three sets) and `e2e_large` (only `(64,15,10)` and `(128,31,17)`, 7 runs each) |
 | `scripts/make_tables.py` | Builds the LaTeX table rows from the CSV files |
 | `scripts/make_figures.py` | Prints the bar coordinates of the three charts (signing, preprocessing, throughput) from the CSV files |
-| `results/` | Raw measurements (`ops.csv`, `e2e.csv`) and the logs of the run that produced them |
+| `results/` | Raw measurements (`ops.csv`, `e2e.csv`, `e2e_large.csv`) and the logs of the runs that produced them |
 
 ## 3. Requirements and how to reproduce
 
 Rust 1.94 (the recorded results used `rustc 1.94.1`, `x86_64-pc-windows-msvc`), Python 3 for the
 scripts. MBTS and the non-blind baselines use Ed25519 (arkworks 0.4); the BLS baseline uses
-BLS12-381. Everything runs on **one thread, in one process, with no network**.
+BLS12-381. Everything runs on **one thread, in one process, with no network**. The recorded results
+were taken on an Intel Core i5-10400 (2.90 GHz) under Windows 11.
 
 ```powershell
 cargo test --release --lib -- mbts bls_blind                  # correctness tests (section 7)
 cargo run --release --bin mbts_eval -- ops results/ops.csv    # per-operation timings
 cargo run --release --bin mbts_eval -- e2e results/e2e.csv    # end-to-end throughput
+cargo run --release --bin mbts_eval -- e2e_large results/e2e_large.csv  # the two larger sets only
 python scripts/make_figures.py                                # chart coordinates
 python scripts/make_tables.py                                 # table rows
 python scripts/make_tables.py --patch path/to/paper.tex       # overwrite table bodies in a .tex
@@ -336,10 +338,35 @@ per lot.
 
 ### 6.7 End-to-end throughput (signatures per second)
 
-**Only `(32, 9, 3)` is available so far**, 20 runs per scheme:
+`(32, 9, 3)`: 20 runs per scheme (`results/e2e.csv`). `(64, 15, 10)` and `(128, 31, 17)`: 7 runs per
+scheme (`results/e2e_large.csv`, run of 2026-12-10 on the machine of section 3; the machine was shared
+with other work during that run, so the spread is wide, e.g. MBTS `[13.7, 19.7]` and BLS `[16.7, 32.4]`
+at `(64,15,10)`).
 
-| Scheme | Preprocessing (s) | Online (ms) | Total (s) | Throughput |
-|---|---|---|---|---|
+| Config | Scheme | Preprocessing (s) | Online (ms) | Total (s) | Throughput |
+|---|---|---|---|---|---|
+| (32,9,3) | MBTS | 1.7 | 426.0 | 2.1 | **19.8** |
+| | `sprint_opt` | 0.8 | 18.2 | 0.8 | 51.6 |
+| | Snowblind | 0.0 | 528.9 | 0.5 | 60.5 |
+| | BLS | 0.0 | 348.6 | 0.3 | 91.8 |
+| (64,15,10) | MBTS | 14.9 | 3266.5 | 18.0 | **18.9** |
+| | `sprint_opt` | 9.6 | 185.2 | 9.9 | 34.4 |
+| | Snowblind | 0.0 | 2203.0 | 2.2 | 14.5 |
+| | BLS | 0.0 | 1380.4 | 1.4 | 23.2 |
+| (128,31,17) | MBTS | 109.2 | 14940.4 | 123.7 | **9.1** |
+| | `sprint_opt` | 49.9 | 445.7 | 50.3 | 22.3 |
+| | Snowblind | 0.0 | 4598.5 | 4.6 | 7.0 |
+| | BLS | 0.0 | 761.6 | 0.8 | 42.0 |
+
+How to read it, plainly: MBTS is below the non-blind baseline and below threshold blind BLS in all
+three configurations, and above Snowblind only in the two larger ones (about 1.3x). The end-to-end
+clock adds the work of **all** members on one core (preprocessing is done by the `n` members one after
+another), so it does not reflect the real time of a committee running in parallel; preprocessing
+dominates MBTS. The online phase of MBTS alone gives about 99, 104 and 75 signatures per second.
+For Snowblind and BLS each run produces `n` independent signatures; for MBTS and `sprint_opt` each run
+produces `a·b` signatures (42, 340, 1122).
+
+---|---|---|---|---|
 | MBTS | 1.7 | 426.0 | 2.1 | **19.8** |
 | `sprint_opt` | 0.8 | 18.2 | 0.8 | 51.6 |
 | Snowblind | 0.0 | 528.9 | 0.5 | 60.5 |
@@ -409,9 +436,10 @@ Which metric each chart uses:
 ## 9. Status and limits of the recorded results
 
 * `ops.csv` is complete for the three parameter sets, both sweeps and B-SPRINT/S-SPRINT.
-* `e2e.csv` **contains only `(32, 9, 3)`**. The run stopped when it started `(64, 15, 10)` (see
-  `results/e2e.log`), so there is no end-to-end number for the two larger sets. The charts and the paper
-  show only what exists; re-run `e2e` to fill in the rest.
+* `e2e.csv` contains only `(32, 9, 3)`: that run stopped when it started `(64, 15, 10)` (see
+  `results/e2e.log`). The two larger sets were measured separately with `e2e_large`
+  (`results/e2e_large.csv`, `results/e2e_large.log`), 7 runs each on a shared machine, so their
+  intervals are wide.
 * `e2e.csv` currently has four `sprint_opt` rows of `(32,9,3)` duplicated at the end of the file
   (identical values). This does not affect `make_figures.py` (it reads into a dictionary and keeps the
   last copy) but they should be removed when re-running.
